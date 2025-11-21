@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuito de F1 Vectorial (SVG)</title>
+    <style>
+        body {
+            font-family: 'Arial Black', sans-serif;
+            text-align: center;
+            background-color: #222;
+            color: #fff;
+            padding: 20px 0;
+        }
+
+        h1 {
+            color: #ff0;
+            text-shadow: 2px 2px #f00;
+        }
+
+        /* Contenedor principal del SVG */
+        .circuit-container {
+            width: 800px; /* Ancho deseado del circuito */
+            height: 500px; /* Alto deseado del circuito */
+            margin: 20px auto;
+            border: 5px solid #ff0; /* Borde exterior */
+            background-color: #006400; /* Césped de fondo más oscuro */
+            position: relative;
+            overflow: hidden; /* Asegura que nada se salga del contenedor */
+        }
+
+        #f1CircuitSVG {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background-color: #006400; /* Césped de fondo */
+        }
+
+        /* --- ESTILOS DE LOS ELEMENTOS SVG --- */
+
+        /* Pista de asfalto */
+        #pista-asfalto {
+            fill: #333; /* Gris oscuro para el asfalto */
+            stroke: #555; /* Un borde ligeramente más claro para la pista */
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Líneas blancas del centro de la pista */
+        .linea-central {
+            stroke: #fff;
+            stroke-width: 2;
+            stroke-dasharray: 10 10; /* Líneas discontinuas */
+            fill: none;
+        }
+
+        /* Patrón para los bordillos rojos y blancos */
+        .curb-pattern {
+            fill: none;
+            stroke-width: 15; /* Ancho de los bordillos */
+            stroke-linecap: butt; /* Bordes planos */
+            stroke-linejoin: miter;
+        }
+        
+        /* Definición del patrón de damas (línea de meta) */
+        #checkeredPattern {
+            background-color: black;
+        }
+        #checkeredPattern rect:nth-child(even) { fill: white; }
+        #checkeredPattern rect:nth-child(odd) { fill: black; }
+
+
+        /* Césped interior al circuito */
+        .pasto-interior {
+            fill: #4CAF50; /* Verde claro */
+            stroke: #333; /* Pequeño borde para definirlo */
+            stroke-width: 1;
+        }
+        
+        /* Línea de meta */
+        #linea-meta {
+            fill: url(#checkeredPattern); /* Rellenar con el patrón de damas */
+            stroke: #fff;
+            stroke-width: 1;
+        }
+
+        /* Rectángulos de bordillo (rojo/blanco) */
+        .bordillo-rojo {
+            fill: red;
+        }
+        .bordillo-blanco {
+            fill: white;
+        }
+
+        /* Estilos para el texto informativo */
+        .info-text {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #333;
+            color: #fff;
+            display: inline-block;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏎️ Circuito de F1 en SVG 🏁</h1>
+    <p class="info-text">Este es el diseño vectorial del circuito de carreras.</p>
+
+    <div class="circuit-container">
+        <svg id="f1CircuitSVG" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0" width="800" height="500" fill="#006400" />
+
+            <defs>
+                <pattern id="checkeredPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <rect x="0" y="0" width="10" height="10" fill="white"/>
+                    <rect x="10" y="10" width="10" height="10" fill="white"/>
+                    <rect x="10" y="0" width="10" height="10" fill="black"/>
+                    <rect x="0" y="10" width="10" height="10" fill="black"/>
+                </pattern>
+                
+                <pattern id="curbLinePattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <rect x="0" y="0" width="10" height="20" fill="red"/>
+                    <rect x="10" y="0" width="10" height="20" fill="white"/>
+                </pattern>
+            </defs>
+
+            <path id="pista-asfalto" d="
+                M 100,200 
+                C 100,100 200,50 300,50 
+                S 500,100 500,200 
+                S 600,300 500,400 
+                S 300,450 200,400 
+                S 100,300 100,200 Z
+                
+                M 140,200 
+                C 140,140 200,80 300,80 
+                S 460,140 460,200 
+                S 560,300 460,360 
+                S 300,420 200,360 
+                S 140,300 140,200 Z
+            " fill-rule="evenodd" />
+
+            <path class="linea-central" d="M 200,360 L 200,400" />
+            <path class="linea-central" d="M 300,50 L 300,80" />
+
+            <rect id="linea-meta" x="180" y="400" width="40" height="20" />
+
+
+            <g id="bordillos-inferior-derecha">
+                <rect class="bordillo-rojo" x="460" y="380" width="10" height="20" />
+                <rect class="bordillo-blanco" x="470" y="380" width="10" height="20" />
+                <rect class="bordillo-rojo" x="480" y="380" width="10" height="20" />
+                <rect class="bordillo-blanco" x="490" y="380" width="10" height="20" />
+                <rect class="bordillo-rojo" x="500" y="380" width="10" height="20" />
+                <rect class="bordillo-blanco" x="510" y="380" width="10" height="20" />
+                </g>
+            
+            <g id="bordillos-superior-curva" transform="translate(0,0) rotate(-15 300 50)">
+                 <rect class="bordillo-rojo" x="290" y="40" width="10" height="20" transform="rotate(45 300 50)"/>
+                <rect class="bordillo-blanco" x="300" y="40" width="10" height="20" transform="rotate(45 300 50)"/>
+                <rect class="bordillo-rojo" x="310" y="40" width="10" height="20" transform="rotate(45 300 50)"/>
+            </g>
+
+            <rect class="pasto-interior" x="280" y="100" width="40" height="50" rx="5" ry="5" />
+            <circle class="pasto-interior" cx="400" cy="200" r="30" />
+
+
+            </svg>
+    </div>
+
+</body>
+</html>

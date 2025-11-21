@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏎️ Circuito de Carreras - Modo Guiado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+        }
+        
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.9);
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+        
+        .controls-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .control-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .control-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-card.red h3 {
+            color: #e74c3c;
+        }
+        
+        .control-card.green h3 {
+            color: #27ae60;
+        }
+        
+        .control-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 1em;
+        }
+        
+        .key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            background: #34495e;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-right: 8px;
+            box-shadow: 0 4px 0 #2c3e50;
+            font-size: 0.9em;
+            padding: 0 10px;
+        }
+        
+        .track-wrapper {
+            position: relative;
+            background: linear-gradient(135deg, #4a7c3f 0%, #5a8c4f 100%);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .track-container {
+            position: relative;
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        #pista {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .route-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .route-overlay.visible {
+            opacity: 0.6;
+        }
+        
+        .car-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .car {
+            position: absolute;
+            width: 90px; /* Aumentado de 60px a 90px (50% más grande) */
+            height: auto;
+            transition: all 0.2s ease-out;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            transform-origin: center center;
+        }
+        
+        .route-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .route-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .route-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .route-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-pits {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .stat-card.red .stat-value {
+            color: #e74c3c;
+        }
+        
+        .stat-card.green .stat-value {
+            color: #27ae60;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.2s ease-out;
+        }
+
+        .progress-fill.red {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .progress-fill.green {
+            background: linear-gradient(90deg, #27ae60 0%, #229954 100%);
+        }
+
+        #debug {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏁 CIRCUITO DE CARRERAS - MODO GUIADO 🏁</h1>
+            <p>Los carros siguen automáticamente su ruta. ¡Cada tecla avanza un 5%!</p>
+        </div>
+        
+        <div class="controls-section">
+            <div class="control-card red">
+                <h3>🚗 CARRO ROJO</h3>
+                <div class="control-item">
+                    <span class="key">↑</span>
+                    <span>Avanzar 5%</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">↓</span>
+                    <span>Retroceder 5%</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">ESPACIO</span>
+                    <span>Avance Rápido (10%)</span>
+                </div>
+            </div>
+            
+            <div class="control-card green">
+                <h3>🚙 CARRO VERDE</h3>
+                <div class="control-item">
+                    <span class="key">W</span>
+                    <span>Avanzar 5%</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">S</span>
+                    <span>Retroceder 5%</span>
+                </div>
+                <div class="control-item">
+                    <span class="key">SHIFT</span>
+                    <span>Avance Rápido (10%)</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="route-buttons">
+            <button class="route-btn btn-pits" onclick="togglePitsRoute()">🔧 Mostrar/Ocultar Pits</button>
+            <button class="route-btn btn-reset" onclick="resetCars()">🔄 Reiniciar Posiciones</button>
+        </div>
+        
+        <div class="track-wrapper">
+            <div class="track-container">
+                <img id="pista" src="pista de carreras vector.svg" alt="Pista de Carreras">
+                
+                <!-- Overlays de rutas (ocultas por defecto) -->
+                <img id="pits" class="route-overlay" src="pits.svg" alt="Ruta Pits">
+                
+                <!-- Capa de carros -->
+                <div class="car-layer">
+                    <img id="carRojo" class="car" src="carro rojo.svg" alt="Carro Rojo">
+                    <img id="carVerde" class="car" src="carro verde.svg" alt="Carro Verde">
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card red">
+                <div class="stat-label">📍 Progreso Carro Rojo</div>
+                <div class="stat-value" id="progressRed">0%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill red" id="barRed" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">📍 Progreso Carro Verde</div>
+                <div class="stat-value" id="progressGreen">0%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill green" id="barGreen" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-label">🎯 Posición Rojo (X, Y)</div>
+                <div class="stat-value" id="posRed" style="font-size: 1.3em;">0, 0</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">🎯 Posición Verde (X, Y)</div>
+                <div class="stat-value" id="posGreen" style="font-size: 1.3em;">0, 0</div>
+            </div>
+        </div>
+        
+        <div id="debug"></div>
+    </div>
+
+    <script>
+        // Estado del juego
+        const game = {
+            carRed: {
+                element: document.getElementById('carRojo'),
+                progress: 0,
+                pathPoints: [],
+                yOffset: 100 // Offset de 100px hacia abajo para separar los carros
+            },
+            carGreen: {
+                element: document.getElementById('carVerde'),
+                progress: 0,
+                pathPoints: [],
+                yOffset: 0
+            },
+            keys: {},
+            pitsVisible: false,
+            svgWidth: 953,
+            svgHeight: 572
+        };
+
+        // Función para cargar y parsear un SVG
+        async function loadSVGPath(filename) {
+            try {
+                const response = await fetch(filename);
+                const svgText = await response.text();
+                const parser = new DOMParser();
+                const svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
+                const path = svgDoc.querySelector('path');
+                
+                if (!path) {
+                    console.error('No se encontró path en', filename);
+                    return [];
+                }
+                
+                // Crear un SVG temporal para calcular puntos
+                const tempSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                const tempPath = path.cloneNode(true);
+                tempSvg.appendChild(tempPath);
+                document.body.appendChild(tempSvg);
+                
+                const length = tempPath.getTotalLength();
+                const points = [];
+                const numPoints = 200;
+                
+                for (let i = 0; i <= numPoints; i++) {
+                    const point = tempPath.getPointAtLength((length * i) / numPoints);
+                    points.push({ x: point.x, y: point.y });
+                }
+                
+                document.body.removeChild(tempSvg);
+                
+                console.log(`Ruta ${filename} cargada:`, points.length, 'puntos');
+                return points;
+                
+            } catch (error) {
+                console.error('Error cargando', filename, ':', error);
+                return [];
+            }
+        }
+
+        // Cargar rutas
+        async function loadRoutes() {
+            console.log('Cargando rutas...');
+            
+            game.carRed.pathPoints = await loadSVGPath('Ruta carro 1.svg');
+            game.carGreen.pathPoints = await loadSVGPath('Ruta carro 2.svg');
+            
+            if (game.carRed.pathPoints.length > 0 && game.carGreen.pathPoints.length > 0) {
+                console.log('✅ Rutas cargadas correctamente');
+                document.getElementById('debug').textContent = 
+                    `Ruta Roja: ${game.carRed.pathPoints.length} puntos | Ruta Verde: ${game.carGreen.pathPoints.length} puntos`;
+                render();
+            } else {
+                console.error('❌ Error cargando rutas');
+                document.getElementById('debug').textContent = 'ERROR: No se pudieron cargar las rutas';
+            }
+        }
+
+        // Obtener posición en la ruta según el progreso
+        function getPositionAtProgress(car) {
+            if (car.pathPoints.length === 0) {
+                return { x: 50, y: 50, angle: 0 };
+            }
+            
+            const index = Math.floor((car.progress / 100) * (car.pathPoints.length - 1));
+            const nextIndex = Math.min(index + 1, car.pathPoints.length - 1);
+            
+            const point = car.pathPoints[index];
+            const nextPoint = car.pathPoints[nextIndex];
+            
+            // Calcular ángulo
+            const dx = nextPoint.x - point.x;
+            const dy = nextPoint.y - point.y;
+            const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+            
+            // Convertir a porcentajes y aplicar offset
+            const xPercent = (point.x / game.svgWidth) * 100;
+            const yPercent = ((point.y + car.yOffset) / game.svgHeight) * 100;
+            
+            return { x: xPercent, y: yPercent, angle: angle + 90 };
+        }
+
+        // Actualizar posición del carro
+        function updateCarPosition(car) {
+            const pos = getPositionAtProgress(car);
+            
+            car.element.style.left = pos.x + '%';
+            car.element.style.top = pos.y + '%';
+            car.element.style.transform = `translate(-50%, -50%) rotate(${pos.angle}deg)`;
+            
+            return pos;
+        }
+
+        // Renderizar estado
+        function render() {
+            // Carro rojo
+            const posRed = updateCarPosition(game.carRed);
+            document.getElementById('progressRed').textContent = Math.round(game.carRed.progress) + '%';
+            document.getElementById('barRed').style.width = game.carRed.progress + '%';
+            document.getElementById('posRed').textContent = 
+                Math.round(posRed.x) + ', ' + Math.round(posRed.y);
+            
+            // Carro verde
+            const posGreen = updateCarPosition(game.carGreen);
+            document.getElementById('progressGreen').textContent = Math.round(game.carGreen.progress) + '%';
+            document.getElementById('barGreen').style.width = game.carGreen.progress + '%';
+            document.getElementById('posGreen').textContent = 
+                Math.round(posGreen.x) + ', ' + Math.round(posGreen.y);
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (game.keys[e.key.toLowerCase()]) return;
+            game.keys[e.key.toLowerCase()] = true;
+            
+            // Prevenir scroll
+            if (['arrowup', 'arrowdown', ' ', 'w', 's', 'shift'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+            }
+            
+            let moved = false;
+            
+            // Carro rojo
+            if (e.key.toLowerCase() === 'arrowup') {
+                game.carRed.progress = Math.min(100, game.carRed.progress + 5);
+                moved = true;
+            } else if (e.key.toLowerCase() === 'arrowdown') {
+                game.carRed.progress = Math.max(0, game.carRed.progress - 5);
+                moved = true;
+            } else if (e.key === ' ') {
+                game.carRed.progress = Math.min(100, game.carRed.progress + 10);
+                moved = true;
+            }
+            
+            // Carro verde
+            if (e.key.toLowerCase() === 'w') {
+                game.carGreen.progress = Math.min(100, game.carGreen.progress + 5);
+                moved = true;
+            } else if (e.key.toLowerCase() === 's') {
+                game.carGreen.progress = Math.max(0, game.carGreen.progress - 5);
+                moved = true;
+            } else if (e.key.toLowerCase() === 'shift') {
+                game.carGreen.progress = Math.min(100, game.carGreen.progress + 10);
+                moved = true;
+            }
+            
+            if (moved) {
+                render();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            game.keys[e.key.toLowerCase()] = false;
+        });
+
+        // Toggle ruta de pits
+        function togglePitsRoute() {
+            game.pitsVisible = !game.pitsVisible;
+            const pits = document.getElementById('pits');
+            if (game.pitsVisible) {
+                pits.classList.add('visible');
+            } else {
+                pits.classList.remove('visible');
+            }
+        }
+
+        // Reiniciar carros
+        function resetCars() {
+            game.carRed.progress = 0;
+            game.carGreen.progress = 0;
+            render();
+        }
+
+        // Inicializar
+        window.addEventListener('load', async () => {
+            console.log('🏁 Iniciando juego...');
+            await loadRoutes();
+        });
+    </script>
+</body>
+</html>
